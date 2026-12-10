@@ -3,7 +3,9 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 
-const baseURL = import.meta.env.VITE_API_URL;
+const baseURL = import.meta.env.DEV
+  ? import.meta.env.VITE_API_URL
+  : "/api";
 
 // Add a retry property to Axios request configuration
 declare module "axios" {
