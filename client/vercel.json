@@ -3,8 +3,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://project-management-system-a4th.onrender.com/$1"
+      "source": "/api/:path*",
+      "destination": "https://project-management-system-a4th.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
