@@ -14,7 +14,7 @@ import {
 } from "./project.validation";
 
 import { ProjectRole } from "../../types/project-member.types";
-import { ProjectPriority, ProjectStatus } from "../../config/constant";
+import { HTTP_STATUS, ProjectPriority, ProjectStatus } from "../../config/constant";
 import { createError } from "../../utils/app-error";
 
 // Check whether user has an active membership
@@ -25,7 +25,7 @@ const getActiveMembership = async (
   const project = await Project.findOne({ publicId });
 
   if (!project) {
-    throw createError("Project not found", 404);
+    throw createError("Project not found", HTTP_STATUS.NOT_FOUND);
   }
 
   const membership = await ProjectMember.findOne({
@@ -36,7 +36,7 @@ const getActiveMembership = async (
   if (!membership) {
     throw createError(
       "You do not have access to this project",
-      403
+      HTTP_STATUS.FORBIDDEN
     );
   }
 
@@ -52,7 +52,7 @@ const validateAssignedUsers = async (
   if (uniqueIds.length !== userIds.length) {
     throw createError(
       "Duplicate user assignments are not allowed",
-      400
+      HTTP_STATUS.BAD_REQUEST
     );
   }
 
@@ -137,7 +137,7 @@ export const createProject = async (
     });
 
     if (!createdProject) {
-      throw createError("Failed to create project", 500);
+      throw createError("Failed to create project", HTTP_STATUS.INTERNAL_SERVER_ERROR);
     }
 
     return createdProject;
@@ -366,7 +366,7 @@ export const updateProject = async (
       }).session(session);
 
       if (!project) {
-        throw createError("Project not found", 404);
+        throw createError("Project not found", HTTP_STATUS.NOT_FOUND);
       }
 
       // Only the current owner can update the project
@@ -378,7 +378,7 @@ export const updateProject = async (
       if (!currentMembership) {
         throw createError(
           "You do not have access to this project",
-          403
+          HTTP_STATUS.FORBIDDEN
         );
       }
 
@@ -400,7 +400,7 @@ export const updateProject = async (
       if (updatedDueDate < updatedStartDate) {
         throw createError(
           "Due date cannot be before start date",
-          400
+          HTTP_STATUS.BAD_REQUEST
         );
       }
 
@@ -422,7 +422,7 @@ export const updateProject = async (
         if (!currentOwner) {
           throw createError(
             "Project owner not found",
-            500
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
           );
         }
 
@@ -455,7 +455,7 @@ export const updateProject = async (
         if (newMemberIds.includes(newOwnerId)) {
           throw createError(
             "Project owner cannot also be a contributor",
-            400
+            HTTP_STATUS.BAD_REQUEST
           );
         }
 
@@ -492,7 +492,7 @@ export const updateProject = async (
     });
 
     if (!updatedProject) {
-      throw createError("Failed to update project", 500);
+      throw createError("Failed to update project", HTTP_STATUS.INTERNAL_SERVER_ERROR);
     }
 
     return updatedProject;
@@ -539,7 +539,7 @@ export const createProjectUpdate = async (
       const project = await Project.findOne({ publicId }).session(session);
 
       if (!project) {
-        throw createError("Project not found", 404);
+        throw createError("Project not found", HTTP_STATUS.NOT_FOUND);
       }
 
       // Check whether the user is an active project member
@@ -551,7 +551,7 @@ export const createProjectUpdate = async (
       if (!membership) {
         throw createError(
           "You do not have access to this project",
-          403
+          HTTP_STATUS.FORBIDDEN
         );
       }
 
@@ -568,14 +568,14 @@ export const createProjectUpdate = async (
         ) {
           throw createError(
             "Only the project owner can complete or cancel a project",
-            403
+            HTTP_STATUS.FORBIDDEN
           );
         }
 
         if (data.newStatus === project.status) {
           throw createError(
             "New status must be different from the current status",
-            400
+            HTTP_STATUS.BAD_REQUEST
           );
         }
 

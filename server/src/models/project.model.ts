@@ -58,8 +58,6 @@ const projectSchema = new Schema<IProject>(
   { timestamps: true }
 );
 
-projectSchema.index({ createdBy: 1 });
-projectSchema.index({ status: 1 });
 projectSchema.index({ createdAt: -1 });
 
 export const Project = model<IProject>(

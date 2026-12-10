@@ -44,11 +44,6 @@ projectUpdateSchema.index({
   createdAt: -1,
 });
 
-projectUpdateSchema.index({
-  userId: 1,
-  createdAt: -1,
-});
-
 export const ProjectUpdate = model<IProjectUpdate>(
   "ProjectUpdate",
   projectUpdateSchema

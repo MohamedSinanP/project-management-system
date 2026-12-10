@@ -120,7 +120,7 @@ export const login = async (
       result.refreshToken
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: "Login successful",
       data: {
@@ -141,7 +141,7 @@ export const refreshToken = async (
     const token = req.cookies?.refreshToken;
 
     if (!token) {
-      res.status(401).json({
+      res.status(HTTP_STATUS.UNAUTHORIZED).json({
         success: false,
         message: "Refresh token not provided",
       });
@@ -156,7 +156,7 @@ export const refreshToken = async (
       result.refreshToken
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: "Token refreshed successfully",
       data: {
@@ -182,7 +182,7 @@ export const logout = async (
 
     clearAuthCookies(res);
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: "Logged out successfully",
     });

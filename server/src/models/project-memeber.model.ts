@@ -27,17 +27,28 @@ const projectMemberSchema = new Schema<IProjectMember>(
   }
 );
 
-// A user can only have one membership per project
+projectMemberSchema.index({
+  userId: 1,
+  projectId: 1,
+  role: 1,
+});
+
+// Ensure a user can have only one membership per project
 projectMemberSchema.index(
-  { projectId: 1, userId: 1 },
-  { unique: true }
+  {
+    projectId: 1,
+    userId: 1,
+  },
+  {
+    unique: true,
+  }
 );
 
-// Find all projects belonging to a user
-projectMemberSchema.index({ userId: 1 });
-
-// Find all members of a project
-projectMemberSchema.index({ projectId: 1, role: 1 });
+projectMemberSchema.index({
+  projectId: 1,
+  role: 1,
+  userId: 1,
+});
 
 export const ProjectMember = model<IProjectMember>(
   "ProjectMember",

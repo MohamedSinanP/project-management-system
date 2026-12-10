@@ -10,6 +10,7 @@ import {
   projectUpdateQuerySchema,
   getMyProjectsQuerySchema,
 } from "./project.validation";
+import { HTTP_STATUS } from "../../config/constant";
 
 
 // CREATE PROJECT
@@ -22,7 +23,7 @@ export const createProject = async (
     const validation = createProjectSchema.safeParse(req.body);
 
     if (!validation.success) {
-      res.status(400).json({
+      res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
         message: "Validation failed",
         errors: validation.error.flatten().fieldErrors,
@@ -35,7 +36,7 @@ export const createProject = async (
       validation.data
     );
 
-    res.status(201).json({
+    res.status(HTTP_STATUS.CREATED).json({
       success: true,
       message: "Project created successfully",
       data: project,
@@ -59,7 +60,7 @@ export const getMyProjects = async (
       query
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       data: result.projects,
       pagination: result.pagination,
@@ -80,7 +81,7 @@ export const getProjectById = async (
     const params = projectParamsSchema.safeParse(req.params);
 
     if (!params.success) {
-      res.status(400).json({
+      res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
         message: "Invalid project ID",
       });
@@ -92,7 +93,7 @@ export const getProjectById = async (
       req.user!._id
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       data: project,
     });
@@ -128,7 +129,7 @@ export const updateProject = async (
       validation.data
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: "Project updated successfully",
       data: project,
@@ -148,7 +149,7 @@ export const deleteProject = async (
     const params = projectParamsSchema.safeParse(req.params);
 
     if (!params.success) {
-      res.status(400).json({
+      res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
         message: "Invalid project ID",
       });
@@ -160,7 +161,7 @@ export const deleteProject = async (
       req.user!._id
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: result.message,
     });
@@ -180,7 +181,7 @@ export const createProjectUpdate = async (
     const validation = createProjectUpdateSchema.safeParse(req.body);
 
     if (!params.success || !validation.success) {
-      res.status(400).json({
+      res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
         message: "Validation failed",
         errors: {
@@ -201,7 +202,7 @@ export const createProjectUpdate = async (
       validation.data
     );
 
-    res.status(201).json({
+    res.status(HTTP_STATUS.CREATED).json({
       success: true,
       message: "Project update created successfully",
       data: update,
@@ -222,7 +223,7 @@ export const getProjectUpdates = async (
     const query = projectUpdateQuerySchema.safeParse(req.query);
 
     if (!params.success || !query.success) {
-      res.status(400).json({
+      res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
         message: "Validation failed",
         errors: {
@@ -244,7 +245,7 @@ export const getProjectUpdates = async (
       query.data.limit
     );
 
-    res.status(200).json({
+    res.status(HTTP_STATUS.OK).json({
       success: true,
       message: "Project updates retrieved successfully",
       data: result,

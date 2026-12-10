@@ -10,6 +10,7 @@ import {
   hashToken,
   verifyRefreshToken,
 } from "../../utils/jwt";
+import { HTTP_STATUS } from "../../config/constant";
 
 // Prepare safe user response
 const getPublicUser = (user: HydratedDocument<IUser>) => {
@@ -67,7 +68,7 @@ export const register = async (
       "code" in error &&
       error.code === 11000
     ) {
-      throw new AppError("Email is already registered", 409);
+      throw new AppError("Email is already registered", HTTP_STATUS.CONFLICT);
     }
 
     throw error;
@@ -83,11 +84,11 @@ export const login = async (
     .select("+password +refreshTokenHash");
 
   if (!user) {
-    throw new AppError("Invalid email or password", 401);
+    throw new AppError("Invalid email or password", HTTP_STATUS.UNAUTHORIZED);
   }
 
   if (!user.isActive) {
-    throw new AppError("Your account is inactive", 403);
+    throw new AppError("Your account is inactive", HTTP_STATUS.FORBIDDEN);
   }
 
   const isPasswordValid = await bcrypt.compare(
@@ -96,7 +97,7 @@ export const login = async (
   );
 
   if (!isPasswordValid) {
-    throw new AppError("Invalid email or password", 401);
+    throw new AppError("Invalid email or password", HTTP_STATUS.UNAUTHORIZED);
   }
 
   return await issueTokens(user);
@@ -105,7 +106,7 @@ export const login = async (
 // REFRESH ACCESS AND REFRESH TOKENS
 export const refreshToken = async (token?: string) => {
   if (!token) {
-    throw new AppError("Refresh token is required", 401);
+    throw new AppError("Refresh token is required", HTTP_STATUS.UNAUTHORIZED);
   }
 
   const userId = verifyRefreshToken(token);
@@ -119,7 +120,7 @@ export const refreshToken = async (token?: string) => {
     !user.refreshTokenHash ||
     user.refreshTokenHash !== hashToken(token)
   ) {
-    throw new AppError("Invalid or expired refresh token", 401);
+    throw new AppError("Invalid or expired refresh token", HTTP_STATUS.UNAUTHORIZED);
   }
 
   // Generate a new pair of tokens
@@ -142,7 +143,7 @@ export const refreshToken = async (token?: string) => {
   );
 
   if (result.modifiedCount !== 1) {
-    throw new AppError("Refresh token has already been used", 401);
+    throw new AppError("Refresh token has already been used", HTTP_STATUS.UNAUTHORIZED);
   }
 
   return {
