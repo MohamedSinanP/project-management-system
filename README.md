@@ -144,6 +144,12 @@ All project-level authorization rules are validated on the backend.
 - Protected routes enforce authentication and authorization.
 - Zod validates incoming request data.
 
+## Live Demo
+
+Frontend (Vercel): https://project-management-system-chi-one.vercel.app/login
+
+Backend API (Render): https://project-management-system-a4th.onrender.com
+
 ## Author
 
 **Mohammed Sinan P**
